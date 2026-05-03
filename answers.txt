@@ -1,0 +1,24 @@
+# Part 3: Node Internals
+
+**1. What is the Node.js Event Loop?**
+The Event Loop is the mechanism that allows Node.js to perform non-blocking I/O operations. It continuously checks if there are tasks to execute, picking them from different queues (timers, I/O, etc.) and running them one at a time on the single thread.
+
+**2. What is Libuv and What Role Does It Play in Node.js?**
+Libuv is a C library that powers Node.js's asynchronous capabilities. It provides the Event Loop, the Thread Pool, and handles async I/O operations (file system, networking, DNS, etc.) across different operating systems.
+
+**3. How Does Node.js Handle Asynchronous Operations Under the Hood?**
+When an async operation is called (e.g., fs.readFile), Node.js delegates it to Libuv. Libuv either uses the OS kernel (for network) or the Thread Pool (for file I/O). Once the operation finishes, the callback is pushed to the Event Queue and the Event Loop picks it up and executes it.
+
+**4. What is the Difference Between the Call Stack, Event Queue, and Event Loop?**
+- **Call Stack**: Where synchronous code is executed, one function at a time (LIFO).
+- **Event Queue**: Where callbacks wait after their async operation finishes.
+- **Event Loop**: Monitors the Call Stack; when it's empty, it takes the first callback from the Event Queue and pushes it to the Call Stack for execution.
+
+**5. What is the Node.js Thread Pool and How to Set the Thread Pool Size?**
+The Thread Pool is a set of worker threads (default: 4) managed by Libuv to handle heavy async operations like file I/O, DNS lookup, and crypto. You can change the size by setting the environment variable:
+```
+UV_THREADPOOL_SIZE=8 node index.js
+```
+
+**6. How Does Node.js Handle Blocking and Non-Blocking Code Execution?**
+Non-blocking code (e.g., fs.readFile) is offloaded to Libuv and the main thread continues executing. Blocking code (e.g., fs.readFileSync) stops the main thread until it finishes. Node.js is designed for non-blocking I/O to keep the Event Loop free and handle many requests concurrently.
